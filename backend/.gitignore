@@ -13,6 +13,7 @@
 
 ### ENVIRONMENT ###
 config.properties
+llm-config.properties
 
 ### IntelliJ IDEA ###
 .idea
