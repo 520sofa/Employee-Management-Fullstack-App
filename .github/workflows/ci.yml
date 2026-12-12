@@ -32,8 +32,13 @@ jobs:
           node-version: 20
           cache: npm
 
+      # --ignore-scripts: the root package.json defines an `install` lifecycle
+      # script that recursively installs the frontend and builds the backend
+      # with Maven. That belongs to local setup, not the lint job, and it fails
+      # on the runner's default JDK (Lombok 1.18.30 can't run annotation
+      # processing on newer JDKs). This job only needs Prettier.
       - name: Install root deps
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Run Prettier
         run: npm run format
