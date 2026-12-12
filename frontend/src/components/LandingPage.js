@@ -21,7 +21,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import ShieldIcon from '@mui/icons-material/Shield';
@@ -42,7 +42,11 @@ import HubIcon from '@mui/icons-material/Hub';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import PersonIcon from '@mui/icons-material/Person';
+import LogoutIcon from '@mui/icons-material/Logout';
 import HeroBackground from './hero3d/HeroBackground';
+import useAuth from '../hooks/useAuth';
+import { clearSession } from '../services/authService';
 
 /* ------------------------------------------------------------------ *
  * Design tokens — one cohesive dark surface for the whole page.
@@ -290,6 +294,14 @@ const LandingHeader = () => {
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const scrolled = useScrolled(40);
   const [open, setOpen] = useState(false);
+  const { authenticated: isLoggedIn, username } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    setOpen(false);
+    clearSession();
+    navigate('/login');
+  };
 
   const handleNav = id => {
     setOpen(false);
@@ -337,19 +349,46 @@ const LandingHeader = () => {
 
           {isDesktop ? (
             <Stack direction="row" spacing={1.5} alignItems="center">
-              <Button
-                component={Link}
-                to="/login"
-                sx={{
-                  fontWeight: 700,
-                  color: '#fff',
-                  px: 2,
-                  border: '1px solid rgba(255,255,255,0.28)',
-                  '&:hover': { borderColor: '#fff', backgroundColor: 'rgba(255,255,255,0.08)' },
-                }}
-              >
-                Sign in
-              </Button>
+              {isLoggedIn ? (
+                <>
+                  <Button
+                    component={Link}
+                    to="/profile"
+                    startIcon={<PersonIcon />}
+                    sx={{
+                      fontWeight: 700,
+                      color: '#fff',
+                      px: 2,
+                      textTransform: 'none',
+                      border: '1px solid rgba(255,255,255,0.28)',
+                      '&:hover': { borderColor: '#fff', backgroundColor: 'rgba(255,255,255,0.08)' },
+                    }}
+                  >
+                    {username || 'Account'}
+                  </Button>
+                  <IconButton
+                    onClick={handleLogout}
+                    aria-label="Log out"
+                    sx={{ color: TEXT2, '&:hover': { color: '#fff', backgroundColor: 'rgba(255,255,255,0.08)' } }}
+                  >
+                    <LogoutIcon />
+                  </IconButton>
+                </>
+              ) : (
+                <Button
+                  component={Link}
+                  to="/login"
+                  sx={{
+                    fontWeight: 700,
+                    color: '#fff',
+                    px: 2,
+                    border: '1px solid rgba(255,255,255,0.28)',
+                    '&:hover': { borderColor: '#fff', backgroundColor: 'rgba(255,255,255,0.08)' },
+                  }}
+                >
+                  Sign in
+                </Button>
+              )}
               <Button
                 component={Link}
                 to="/dashboard"
@@ -400,15 +439,47 @@ const LandingHeader = () => {
           ))}
         </List>
         <Stack spacing={1.5} sx={{ p: 2.5, mt: 'auto' }}>
-          <Button
-            component={Link}
-            to="/login"
-            onClick={() => setOpen(false)}
-            variant="outlined"
-            sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)', fontWeight: 700, '&:hover': { borderColor: '#fff' } }}
-          >
-            Sign in
-          </Button>
+          {isLoggedIn ? (
+            <>
+              <Button
+                component={Link}
+                to="/profile"
+                onClick={() => setOpen(false)}
+                variant="outlined"
+                startIcon={<PersonIcon />}
+                sx={{
+                  color: '#fff',
+                  borderColor: 'rgba(255,255,255,0.4)',
+                  fontWeight: 700,
+                  textTransform: 'none',
+                  '&:hover': { borderColor: '#fff' },
+                }}
+              >
+                {username || 'Account'}
+              </Button>
+              <Button
+                onClick={handleLogout}
+                startIcon={<LogoutIcon />}
+                sx={{
+                  color: 'rgba(255,255,255,0.74)',
+                  fontWeight: 700,
+                  '&:hover': { color: '#fff', backgroundColor: 'rgba(255,255,255,0.08)' },
+                }}
+              >
+                Log out
+              </Button>
+            </>
+          ) : (
+            <Button
+              component={Link}
+              to="/login"
+              onClick={() => setOpen(false)}
+              variant="outlined"
+              sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.4)', fontWeight: 700, '&:hover': { borderColor: '#fff' } }}
+            >
+              Sign in
+            </Button>
+          )}
           <Button
             component={Link}
             to="/dashboard"
